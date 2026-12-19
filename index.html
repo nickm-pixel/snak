@@ -34,19 +34,24 @@
   const cellSize = 20;
   const boardWidth = gameBoard.clientWidth;
   const boardHeight = gameBoard.clientHeight;
-  const numCellsX = boardWidth / cellSize;
-  const numCellsY = boardHeight / cellSize;
+  const numCellsX = Math.floor(boardWidth / cellSize);
+  const numCellsY = Math.floor(boardHeight / cellSize);
 
-  let snake = [{ x: 200, y: 200 }];
+  let snake = [{ x: 100, y: 100 }];
   let direction = 'right';
   let food = { x: 0, y: 0 };
   let gameInterval;
 
   function createFood() {
-    food = {
-      x: Math.floor(Math.random() * numCellsX) * cellSize,
-      y: Math.floor(Math.random() * numCellsY) * cellSize
-    };
+    while (true) {
+      food = {
+        x: Math.floor(Math.random() * numCellsX) * cellSize,
+        y: Math.floor(Math.random() * numCellsY) * cellSize
+      };
+      if (!snake.some(segment => segment.x === food.x && segment.y === food.y)) {
+        break;
+      }
+    }
     const foodElement = document.createElement('div');
     foodElement.classList.add('cell');
     foodElement.style.left = `${food.x}px`;
@@ -87,10 +92,11 @@
     }
     snake.unshift(head);
 
+    const foodElement = gameBoard.querySelector('.cell');
     if (head.x === food.x && head.y === food.y) {
       createFood();
     } else {
-      gameBoard.removeChild(gameBoard.firstChild);
+      gameBoard.removeChild(foodElement);
     }
 
     if (head.x < 0 || head.x >= boardWidth || head.y < 0 || head.y >= boardHeight || snake.slice(1).some(segment => segment.x === head.x && 
