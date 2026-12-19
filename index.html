@@ -29,101 +29,93 @@
 </head>
 <body>
 <div id="game-board"></div>
-<script src="script.js"></script>
+<script>
+  const gameBoard = document.getElementById('game-board');
+  const cellSize = 20;
+  const boardWidth = gameBoard.clientWidth;
+  const boardHeight = gameBoard.clientHeight;
+  const numCellsX = boardWidth / cellSize;
+  const numCellsY = boardHeight / cellSize;
+
+  let snake = [{ x: 200, y: 200 }];
+  let direction = 'right';
+  let food = { x: 0, y: 0 };
+  let gameInterval;
+
+  function createFood() {
+    food = {
+      x: Math.floor(Math.random() * numCellsX) * cellSize,
+      y: Math.floor(Math.random() * numCellsY) * cellSize
+    };
+    const foodElement = document.createElement('div');
+    foodElement.classList.add('cell');
+    foodElement.style.left = `${food.x}px`;
+    foodElement.style.top = `${food.y}px`;
+    gameBoard.appendChild(foodElement);
+  }
+
+  function drawSnake() {
+    snake.forEach((segment, index) => {
+      const segmentElement = document.createElement('div');
+      segmentElement.classList.add('cell');
+      segmentElement.style.left = `${segment.x}px`;
+      segmentElement.style.top = `${segment.y}px`;
+      if (index === 0) {
+        segmentElement.style.backgroundColor = 'green';
+      } else {
+        segmentElement.style.backgroundColor = 'blue';
+      }
+      gameBoard.appendChild(segmentElement);
+    });
+  }
+
+  function moveSnake() {
+    const head = { ...snake[0] };
+    switch (direction) {
+      case 'up':
+        head.y -= cellSize;
+        break;
+      case 'down':
+        head.y += cellSize;
+        break;
+      case 'left':
+        head.x -= cellSize;
+        break;
+      case 'right':
+        head.x += cellSize;
+        break;
+    }
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      createFood();
+    } else {
+      gameBoard.removeChild(gameBoard.firstChild);
+    }
+
+    if (head.x < 0 || head.x >= boardWidth || head.y < 0 || head.y >= boardHeight || snake.slice(1).some(segment => segment.x === head.x && 
+segment.y === head.y)) {
+      clearInterval(gameInterval);
+      alert('Game Over!');
+    }
+  }
+
+  function changeDirection(event) {
+    const keyPressed = event.keyCode;
+    if (keyPressed === 37 && direction !== 'right') direction = 'left';
+    if (keyPressed === 38 && direction !== 'down') direction = 'up';
+    if (keyPressed === 39 && direction !== 'left') direction = 'right';
+    if (keyPressed === 40 && direction !== 'up') direction = 'down';
+  }
+
+  gameInterval = setInterval(() => {
+    moveSnake();
+  }, 100);
+
+  document.addEventListener('keydown', changeDirection);
+
+  createFood();
+  drawSnake();
+</script>
 </body>
 </html>
-```
-
-### CSS (style.css)
-```css
-/* This is already included in the HTML file as internal styles */
-```
-
-### JavaScript (script.js)
-```javascript
-const gameBoard = document.getElementById('game-board');
-const cellSize = 20;
-const boardWidth = gameBoard.clientWidth;
-const boardHeight = gameBoard.clientHeight;
-const numCellsX = boardWidth / cellSize;
-const numCellsY = boardHeight / cellSize;
-
-let snake = [{ x: 200, y: 200 }];
-let direction = 'right';
-let food = { x: 0, y: 0 };
-let gameInterval;
-
-function createFood() {
-  food = {
-    x: Math.floor(Math.random() * numCellsX) * cellSize,
-    y: Math.floor(Math.random() * numCellsY) * cellSize
-  };
-  const foodElement = document.createElement('div');
-  foodElement.classList.add('cell');
-  foodElement.style.left = `${food.x}px`;
-  foodElement.style.top = `${food.y}px`;
-  gameBoard.appendChild(foodElement);
-}
-
-function drawSnake() {
-  snake.forEach((segment, index) => {
-    const segmentElement = document.createElement('div');
-    segmentElement.classList.add('cell');
-    segmentElement.style.left = `${segment.x}px`;
-    segmentElement.style.top = `${segment.y}px`;
-    if (index === 0) {
-      segmentElement.style.backgroundColor = 'green';
-    } else {
-      segmentElement.style.backgroundColor = 'blue';
-    }
-    gameBoard.appendChild(segmentElement);
-  });
-}
-
-function moveSnake() {
-  const head = { ...snake[0] };
-  switch (direction) {
-    case 'up':
-      head.y -= cellSize;
-      break;
-    case 'down':
-      head.y += cellSize;
-      break;
-    case 'left':
-      head.x -= cellSize;
-      break;
-    case 'right':
-      head.x += cellSize;
-      break;
-  }
-  snake.unshift(head);
-
-  if (head.x === food.x && head.y === food.y) {
-    createFood();
-  } else {
-    gameBoard.removeChild(gameBoard.firstChild);
-  }
-
-  if (head.x < 0 || head.x >= boardWidth || head.y < 0 || head.y >= boardHeight || snake.slice(1).some(segment => segment.x === head.x && 
-segment.y === head.y)) {
-    clearInterval(gameInterval);
-    alert('Game Over!');
-  }
-}
-
-function changeDirection(event) {
-  const keyPressed = event.keyCode;
-  if (keyPressed === 37 && direction !== 'right') direction = 'left';
-  if (keyPressed === 38 && direction !== 'down') direction = 'up';
-  if (keyPressed === 39 && direction !== 'left') direction = 'right';
-  if (keyPressed === 40 && direction !== 'up') direction = 'down';
-}
-
-gameInterval = setInterval(() => {
-  moveSnake();
-}, 100);
-
-document.addEventListener('keydown', changeDirection);
-
-createFood();
-drawSnake();
