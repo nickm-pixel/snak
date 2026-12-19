@@ -3,125 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Snake Game</title>
+<title>3-Stage Platformer Game</title>
 <style>
-  body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
+  body, canvas {
     margin: 0;
-    background-color: #f0f0f0;
+    padding: 0;
+    overflow: hidden;
   }
-  #game-board {
-    width: 400px;
-    height: 400px;
-    border: 1px solid #000;
-    position: relative;
-  }
-  .cell {
-    width: 20px;
-    height: 20px;
-    position: absolute;
-    background-color: #fff;
+  canvas {
+    display: block;
   }
 </style>
 </head>
 <body>
-<div id="game-board"></div>
+<canvas id="gameCanvas"></canvas>
 <script>
-  const gameBoard = document.getElementById('game-board');
-  const cellSize = 20;
-  const boardWidth = gameBoard.clientWidth;
-  const boardHeight = gameBoard.clientHeight;
-  const numCellsX = Math.floor(boardWidth / cellSize);
-  const numCellsY = Math.floor(boardHeight / cellSize);
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
 
-  let snake = [{ x: 100, y: 100 }];
-  let direction = 'right';
-  let food = { x: 0, y: 0 };
-  let gameInterval;
+  canvas.width = 800;
+  canvas.height = 600;
 
-  function createFood() {
-    while (true) {
-      food = {
-        x: Math.floor(Math.random() * numCellsX) * cellSize,
-        y: Math.floor(Math.random() * numCellsY) * cellSize
-      };
-      if (!snake.some(segment => segment.x === food.x && segment.y === food.y)) {
-        break;
-      }
-    }
-    const foodElement = document.createElement('div');
-    foodElement.classList.add('cell');
-    foodElement.style.left = `${food.x}px`;
-    foodElement.style.top = `${food.y}px`;
-    gameBoard.appendChild(foodElement);
+  const gravity = 0.5;
+  const jumpForce = -10;
+
+  let player = {
+    x: 50,
+    y: 50,
+    width: 50,
+    height: 50,
+    velocityY: 0,
+    isJumping: false
+  };
+
+  let platforms = [
+    { x: 0, y: 550, width: 800, height: 50 },
+    { x: 200, y: 400, width: 100, height: 50 },
+    { x: 400, y: 250, width: 100, height: 50 },
+    { x: 600, y: 100, width: 100, height: 50 }
+  ];
+
+  function drawPlayer() {
+    ctx.fillStyle = 'blue';
+    ctx.fillRect(player.x, player.y, player.width, player.height);
   }
 
-  function drawSnake() {
-    snake.forEach((segment, index) => {
-      const segmentElement = document.createElement('div');
-      segmentElement.classList.add('cell');
-      segmentElement.style.left = `${segment.x}px`;
-      segmentElement.style.top = `${segment.y}px`;
-      if (index === 0) {
-        segmentElement.style.backgroundColor = 'green';
-      } else {
-        segmentElement.style.backgroundColor = 'blue';
-      }
-      gameBoard.appendChild(segmentElement);
+  function drawPlatforms() {
+    ctx.fillStyle = 'green';
+    platforms.forEach(platform => {
+      ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
     });
   }
 
-  function moveSnake() {
-    const head = { ...snake[0] };
-    switch (direction) {
-      case 'up':
-        head.y -= cellSize;
-        break;
-      case 'down':
-        head.y += cellSize;
-        break;
-      case 'left':
-        head.x -= cellSize;
-        break;
-      case 'right':
-        head.x += cellSize;
-        break;
-    }
-    snake.unshift(head);
+  function updatePlayer() {
+    player.velocityY += gravity;
+    player.y += player.velocityY;
 
-    const foodElement = gameBoard.querySelector('.cell');
-    if (head.x === food.x && head.y === food.y) {
-      createFood();
-    } else {
-      gameBoard.removeChild(foodElement);
-    }
+    platforms.forEach(platform => {
+      if (player.y + player.height > platform.y && player.y + player.height < platform.y + platform.height) {
+        if (player.x + player.width > platform.x && player.x < platform.x + platform.width) {
+          player.isJumping = false;
+          player.y = platform.y - player.height;
+          player.velocityY = 0;
+        }
+      }
+    });
 
-    if (head.x < 0 || head.x >= boardWidth || head.y < 0 || head.y >= boardHeight || snake.slice(1).some(segment => segment.x === head.x && 
-segment.y === head.y)) {
-      clearInterval(gameInterval);
-      alert('Game Over!');
+    if (player.y + player.height > canvas.height) {
+      player.isJumping = false;
+      player.y = canvas.height - player.height;
+      player.velocityY = 0;
     }
   }
 
-  function changeDirection(event) {
-    const keyPressed = event.keyCode;
-    if (keyPressed === 37 && direction !== 'right') direction = 'left';
-    if (keyPressed === 38 && direction !== 'down') direction = 'up';
-    if (keyPressed === 39 && direction !== 'left') direction = 'right';
-    if (keyPressed === 40 && direction !== 'up') direction = 'down';
+  function handleInput() {
+    if (event.code === 'Space' && !player.isJumping) {
+      player.isJumping = true;
+      player.velocityY = jumpForce;
+    }
   }
 
-  gameInterval = setInterval(() => {
-    moveSnake();
-  }, 100);
+  function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    updatePlayer();
+    drawPlayer();
+    drawPlatforms();
+    requestAnimationFrame(gameLoop);
+  }
 
-  document.addEventListener('keydown', changeDirection);
-
-  createFood();
-  drawSnake();
+  document.addEventListener('keydown', handleInput);
+  gameLoop();
 </script>
 </body>
 </html>
