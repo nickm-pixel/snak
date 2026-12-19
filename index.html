@@ -26,6 +26,7 @@
 
   const gravity = 0.5;
   const jumpForce = -10;
+  const moveSpeed = 5;
 
   let player = {
     x: 50,
@@ -76,10 +77,14 @@
     }
   }
 
-  function handleInput() {
+  function handleInput(event) {
     if (event.code === 'Space' && !player.isJumping) {
       player.isJumping = true;
       player.velocityY = jumpForce;
+    } else if (event.code === 'ArrowLeft') {
+      player.x -= moveSpeed;
+    } else if (event.code === 'ArrowRight') {
+      player.x += moveSpeed;
     }
   }
 
